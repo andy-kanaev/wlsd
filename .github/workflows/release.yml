@@ -1,0 +1,39 @@
+name: Windows release
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: windows-release-main
+  queue: max
+
+jobs:
+  release:
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out the pushed commit and release tags
+        uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build and package the Windows release
+        id: package
+        run: ./scripts/build-release.ps1
+
+      - name: Test installation and uninstall on the runner
+        env:
+          RELEASE_VERSION: ${{ steps.package.outputs.version }}
+        run: ./scripts/test-installer.ps1 -Version $env:RELEASE_VERSION
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.package.outputs.version }}
+        run: ./scripts/publish-release.ps1 -Version $env:RELEASE_VERSION

@@ -1,0 +1,8 @@
+[package]
+name = "wlsd"
+version = "1.0.0"
+edition = "2024"
+description = "A colorful Windows directory listing for PowerShell"
+license = "MIT"
+
+[dependencies]
